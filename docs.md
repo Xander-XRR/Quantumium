@@ -20,7 +20,7 @@ If this count reaches 0, the object is automatically freed.
 
 Syntax is pratically copied from GDScript 2.0, which in turn is heavily inspired by Python.
 This means Syntax is based on indentation, which controls what blocks of code belong to which scope,
-with optional ';' terminators if you want multiple statements on the same line (or if old habits die hard).
+with optional `;` terminators if you want multiple statements on the same line (or if old habits die hard).
 This also means Programs revolve around Objects and prototype classes, where every file must be its own class.
 
 Example "Hello, World!" Program:
@@ -36,8 +36,8 @@ line
 comment! *#
 
 ## These kinds of comments signify documentation comments.
-## _init is called on an Objects instanciation.
-int _init(): # methods prefixed with '_' are called by the VM and can *usually* be overridden. More info below.
+## '_main' in the main.qnt file is where program execution starts.
+int _main(): # methods prefixed with '_' are called by the VM and can *usually* be overridden. More info below.
   print("Hello, World!")
 ```
 
@@ -45,10 +45,11 @@ int _init(): # methods prefixed with '_' are called by the VM and can *usually* 
 
 Standard Library Quantumium Functionality follows the following (recommended) convention:
 
-- PascalCase for Classes and Objects (ex: class MyObject extends ParentClass).
-- snake_case for variables and functions (ex: var sword_damage: int = 10).
-- UPPERCASE for constant values (ex const MAX_STACK_SIZE: int = 256).
-- '_' prefixed functions/variable names should be reserved for VM called/managed data.
+- PascalCase for Classes and Objects (ex: `class MyObject extends ParentClass`).
+- snake_case for variables and functions (ex: `var sword_damage: int = 10`).
+- UPPERCASE for constant values (ex `const MAX_STACK_SIZE: int = 256`).
+- '_' prefixed functions/methods (ex `_init`, `_main`, `_to_string`): functions meant to be overriden for
+  custom behavior when called by the VM.
 
 ### Entry
 
@@ -60,10 +61,10 @@ Example:
 ```
 class Main # will always extend the base Object
 
-## 'main' is the entry function called to kick off the program.
+## '_main' is the entry function called to kick off the program.
 ## 'args' is an array of arguments provided that can be extended by launching from the terminal
 ## the first argument is always the 'main.qnt' files path.
-func main(...args: Array[String]) -> int:
+func _main(...args: Array[String]) -> int:
   pass
 ```
 
@@ -154,7 +155,48 @@ static <prop_name>: <type*> = <init_value*>
 
 ### Keywords
 
-#### class / extends
+#### `var`
+Defines a new Variable/Property.
+
+Usage -> See *Properties*
+
+#### `func`
+Defines a new Function/Method.
+
+Usage -> See *Methods*
+
+#### `static`
+Marks a field as a class field rather than an instance field, i.e. a field that affects the class itself.
+
+Usage -> See *Variables* and *Functions*
+
+#### `const`
+Creates a constant value, i.e. a field that's unable to be modified or changed in any way.
+
+Usage:
+```
+const PI: double = 3.14
+```
+
+#### `enum`
+Defines a new enumerator, basically a fancy list of constants.
+
+Usage:
+```
+enum State { AMAZING, GOOD, OK, MEH, BAD, TERRIBLE }
+
+# Example usage
+var game_review: State = State.GOOD
+
+#* Can also append the name at the end of the enum instead to
+# allow the values to be accessed without a '.' operator.
+# Note: Be careful for name collisions when doing this.
+enum { PIZZA: "pizza", ICE_CREAM: "ice cream", CAKE: "cake" } Food
+
+var favorite_food: Food = PIZZA
+```
+
+#### `class / extends`
 Defines a new class. Classes can optionally 'extend' another class to inherit their functionality.
 
 Usage:
@@ -165,4 +207,31 @@ class <class_name> extends <parent_class>
 # Instanciation
 # this calls the Objects '_init' constructor if available.
 <class_name>(<arguments>)
+
+# Property/Method access is done through the '.' operator on an instance.
+<instance>.<foo>
+# Static fields can (preferably) be accessed by accessing the class itself.
+<class_name>.<bar>
 ```
+
+### Types
+
+#### floats
+Standard floating point numbers, i.e. numbers that can have a decimal point.
+
+Subtypes:
+- `float`: 32-bit sinple precision floating point number.
+- `double`: 64-bit double precision floating point number.
+
+#### ints
+Standard integer numbers, i.e. numbers that cannot have a decimal point.
+
+Subtypes:
+- `byte`: 8-bit signed integer, or a signed byte.
+- `ubyte`: 8-bit unsigned integer, or an unsigned byte.
+- `int16`: 16-bit singed integer.
+- `uint16`: 16-bit unsigned integer.
+- `int32`: 32-bit signed integer.
+- `uint32`: 32-bit unsigned integer.
+- `int`: 64-bit singed integer. also accessable as `int64`.
+- `uint`: 64-bit unsinged integer. also accessable as `uint64`.
