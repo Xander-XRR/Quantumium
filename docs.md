@@ -70,15 +70,21 @@ func _main(...args: Array[String]) -> int:
 
 ### Members
 
-#### Functions
-Functions are reusable blocks of code than can be called anywhere in any other file unless deliberatly restricted.
-They are not tied to any Instance of an Object and can thus not be used to influence an objects state directly.
-(Think of them as static functions in Godot.)
+#### Functions / Methods
+Functions/Methods are reusable blocks of code that can be called anywhere in any other file
+on any active corresponding class instance unless delibertely restricted.
+They are directly tied to an instance and thus cannot be statically called from a bare class
+unless declared along with the `static` keyword, in which case the Method is bound to
+the class itself.
+Every method is handled as a `Callable`, an Object/Function pairing, giving you the ability
+to pass methods around whilst still retaining their original Object owner. This is most commonly
+used to connect/disconnect `Signal`s.
+(Think of them as normal functions and static functions in Godot.)
 
 Usage:
 ```
 # Definition
-static func <func_name>(<parameters>) -> <return_type*>:
+<static*> func <func_name>(<parameters>) -> <return_type*>:
   <body>
 
 # Lambda definition
@@ -90,41 +96,19 @@ func(<parameters>):
 
 <func_name>.call(<arguments>)
 ```
+* <static>: optional `static` keyword for class-bound methods.
 * <return_type>: omit for implied return.
 
-#### Methods
-Methods are reusable blocks of code that can be called anywhere in any other file
-on any active corresponding class instance unless delibertely restricted.
-They are directly tied to an instance and thus cannot be statically called from a bare class.
-(Think of them as normal functions in Godot.)
-
-Usage:
-```
-# Definition
-<method*> <method_name>(<parameters>) -> <return_type*>:
-  <body>
-
-# Lambda definition
-func(<parameters>):
-  <body>
-
-# Call
-<method_name>(<arguments>)
-
-<method_name>.call(<arguments>)
-```
-* <return_type>: omit for implied return.
-* <method>: 'method' can be omitted as any 'function' declaration is assumed to be a method if not a 'func'.
-            Note: currently debating on whether to use 'method' or 'meth' keyword.
-
-#### Properties
+#### Variables / Properties
 Properties are Variable data tied to a particular class instance.
+They can also be marked as `static` in which case they are tied to the class itself.
+
 (Think of them as normal variables in Godot.)
 
 Usage:
 ```
 # Definition
-var <prop_name>: <type*> = <init_value*>
+<static*> var <prop_name>: <type*> = <init_value*>
 
 # Assign
 <prop_name> = <new_val>
@@ -132,24 +116,7 @@ var <prop_name>: <type*> = <init_value*>
 # Access
 <prop_name>
 ```
-* <init_value>: optional initial value, will default to a default value if omitted (0, 0.0, null, etc).
-* <type>: can be omitted, parser will attempt to infer type. throws a compile error otherwise.
-
-#### Variables
-Variables are Variable data tied to a particular class, but not individual instances.
-(Think of them as static variables in Godot.)
-
-Usage:
-```
-# Definition
-static <prop_name>: <type*> = <init_value*>
-
-# Assign
-<var_name> = <new_val>
-
-# Access
-<var_name>
-```
+* <static>: optional `static` keyword for class-bound properties.
 * <init_value>: optional initial value, will default to a default value if omitted (0, 0.0, null, etc).
 * <type>: can be omitted, parser will attempt to infer type. throws a compile error otherwise.
 
@@ -169,6 +136,14 @@ Usage -> See *Methods*
 Marks a field as a class field rather than an instance field, i.e. a field that affects the class itself.
 
 Usage -> See *Variables* and *Functions*
+
+#### `private`
+Makes a field inaccessable to be used from any other script.
+
+Usage:
+```
+private func foo(x: int): return x + 1
+```
 
 #### `const`
 Creates a constant value, i.e. a field that's unable to be modified or changed in any way.
@@ -202,26 +177,33 @@ Defines a new class. Classes can optionally 'extend' another class to inherit th
 Usage:
 ```
 # Definition
-class <class_name> extends <parent_class>
+class <class_name> extends <parent_class*>
 
 # Instanciation
 # this calls the Objects '_init' constructor if available.
 <class_name>(<arguments>)
 
 # Property/Method access is done through the '.' operator on an instance.
-<instance>.<foo>
+<instance>.<foo>()
 # Static fields can (preferably) be accessed by accessing the class itself.
 <class_name>.<bar>
 ```
+* <parent_class>: Inherits the base `Object`/`RefCounted` object (Not sure which yet.)
 
 ### Types
+There are 3 types of data in Quantumium: Primitives, PseudoObjects and Objects.
+Primitives live on the Stack and are raw data with no attached functionality.
+PseudoObjects live on the Stack and contain some basic metadata and functionality.
+Objects live in the heap and act like Objects in many other Prototype-based OOP Languages.
+
+### Primitives
 
 #### floats
 Standard floating point numbers, i.e. numbers that can have a decimal point.
 
 Subtypes:
-- `float`: 32-bit sinple precision floating point number.
-- `double`: 64-bit double precision floating point number.
+- `float32`: 32-bit sinple precision floating point number.
+- `float`: 64-bit double precision floating point number. also accessable as `float64`.
 
 #### ints
 Standard integer numbers, i.e. numbers that cannot have a decimal point.
@@ -235,3 +217,7 @@ Subtypes:
 - `uint32`: 32-bit unsigned integer.
 - `int`: 64-bit singed integer. also accessable as `int64`.
 - `uint`: 64-bit unsinged integer. also accessable as `uint64`.
+
+#### booleans
+Standard boolean value, can only be `true` or `false`.
+Defined as `bool`.
