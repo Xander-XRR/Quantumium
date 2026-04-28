@@ -22,12 +22,11 @@ Syntax is pratically copied from GDScript 2.0, which in turn is heavily inspired
 This means Syntax is based on indentation, which controls what blocks of code belong to which scope,
 with optional `;` terminators if you want multiple statements on the same line (or if old habits die hard).
 This also means Programs revolve around Objects and prototype classes, where every file must be its own class.
+Every file has its own filepath as its 'class' by default.
 
 Example "Hello, World!" Program:
 
 ```
-class Main
-
 # This is a comment!
 
 #* And this is a
@@ -37,7 +36,8 @@ comment! *#
 
 ## These kinds of comments signify documentation comments.
 ## '_main' in the main.qnt file is where program execution starts.
-int _main(): # methods prefixed with '_' are called by the VM and can *usually* be overridden. More info below.
+## The returning int is passed as its exit code. it can either be one of the built-in Error enum values or a custom one.
+func _main(args: Array[String]) -> int: # methods prefixed with '_' are called by the VM and can *usually* be overridden. More info below.
   print("Hello, World!")
 ```
 
@@ -163,12 +163,12 @@ enum State { AMAZING, GOOD, OK, MEH, BAD, TERRIBLE }
 # Example usage
 var game_review: State = State.GOOD
 
-#* Can also append the name at the end of the enum instead to
-# allow the values to be accessed without a '.' operator.
+# Annonymous enums are also allowed.
+# Allows the values to be accessed without a '.' operator.
 # Note: Be careful for name collisions when doing this.
-enum { PIZZA: "pizza", ICE_CREAM: "ice cream", CAKE: "cake" } Food
+enum { PIZZA: "pizza", ICE_CREAM: "ice cream", CAKE: "cake" }
 
-var favorite_food: Food = PIZZA
+var favorite_food: String = PIZZA
 ```
 
 #### `class / extends`
@@ -189,6 +189,71 @@ class <class_name> extends <parent_class*>
 <class_name>.<bar>
 ```
 * <parent_class>: Inherits the base `Object`/`RefCounted` object (Not sure which yet.)
+
+### Control Flow
+
+#### `if`
+Classic if statement. if the condition is true, take the branch. `elif` and `else` are triggered if the first condition isnt true.
+
+Usage:
+```
+if <condition>:
+  <body>
+elif <condition>:
+  <body>
+else:
+  <body>
+```
+
+#### `match`
+Godot/Python style match statement (similar to C and similar languages `switch/case` syntax)
+You provide a matching value, and a subsequent 'case' is triggered if matched.
+Example:
+```
+match name:
+  "Pizza":
+    print("Pepperoni!")
+  "Cheese":
+    print("squeak!")
+  _:
+    print("Default case!")
+```
+Note: cases are terminated immediate. This means theres no use for a `break` keyword in the case's bodies but also means
+they wont flow into eachother if expected. if you want multiple cases to match to the same body, you can seperate them using commas:
+```
+match i:
+  0, 1, 2, 3, 5, 8, 13:
+    print("fib!")
+```
+
+Usage:
+```
+match <value>:
+  <case>:
+    <body>
+```
+
+#### `while`
+Executes its body while the condition is true.
+
+Usage:
+```
+while <condition>:
+  <body>
+```
+
+#### `for`
+Executes its body once for every Array element, with an iterator.
+Note: use the `range` function to easily create iterable arrays, for example:
+```for i in range(3):
+  print(i) # prints 0, 1, then 2
+```
+
+Usage:
+```
+for <iterator> in <array>:
+  <body>
+```
 
 ### Types
 There are 3 types of data in Quantumium: Primitives, PseudoObjects and Objects.
@@ -221,3 +286,13 @@ Subtypes:
 #### booleans
 Standard boolean value, can only be `true` or `false`.
 Defined as `bool`.
+
+### PseudoObjects
+
+#### Arrays
+A dynamic sequence of data. They can contain any type of data unless defined otherwise, or restricted to a specific size.
+
+Operators:
+- `Array[<type>]`: makes the array contents statically types, i.e. an `Array[int]` can only contain `int`s.
+- `Array[<type>!<x>]`: allows the array to be restricted to a specific size, unable to grow or shrink after definition,
+  where `<x>` is the amount of data you want of that type. for example: `Array[int!8]` is an array that can store up to 8 ints.
